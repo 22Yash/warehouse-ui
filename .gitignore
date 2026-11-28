@@ -1,0 +1,16 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Playwright outputs
+test-results/
+playwright-report/
+
+# Editor / OS
+.DS_Store
