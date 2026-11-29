@@ -169,3 +169,11 @@ export function apiPost<T>(
 ): Promise<T> {
   return apiRequest<T>(path, { ...options, method: "POST", body });
 }
+
+export function apiPatch<T>(
+  path: string,
+  body?: unknown,
+  options?: Omit<RequestOptions, "method" | "body">
+): Promise<T> {
+  return apiRequest<T>(path, { ...options, method: "PATCH", body });
+}

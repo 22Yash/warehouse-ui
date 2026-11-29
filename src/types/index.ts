@@ -49,3 +49,53 @@ export interface Shuttle {
   battery_percent: number;
   updated_at: string;
 }
+
+export interface DashboardSummary {
+  occupied: number;
+  free: number;
+  capacity: number;
+  occupancy_percent: number;
+  total_pallets: number;
+  total_quantity: number;
+  oldest_pallet: {
+    pallet_number: string;
+    loaded_at: string;
+  } | null;
+}
+
+export interface HistoryPoint {
+  date: string;
+  occupied: number;
+  free: number;
+  capacity: number;
+  source: "seeded" | "computed" | "live";
+}
+
+export interface DashboardPallet {
+  id: number;
+  pallet_number: string;
+  barcode: string;
+  product_name: string;
+  quantity: number;
+  location: string;
+  loaded_at: string;
+  loaded_by: string;
+}
+
+export interface StockMovementItem {
+  id: number;
+  pallet_number: string;
+  action: "LOAD" | "UNLOAD";
+  from_location: string;
+  to_location: string;
+  performed_by: string;
+  performed_at: string;
+}
+
+export interface ManagedUser {
+  id: number;
+  username: string;
+  role: Role;
+  is_active: boolean;
+  date_joined: string;
+}

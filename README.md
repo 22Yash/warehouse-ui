@@ -28,8 +28,8 @@ See `.env.example` for placeholders:
 - `/login` — Sign-in page
 - `/` — 5×5 Warehouse Map with 3-second polling, Load dialog, pallet detail panel, and Unload confirmation (all authenticated roles; Load/Unload for `TECHNICIAN` and `ADMIN` only)
 - `/shuttle` — Read-only Shuttle Status page with battery indicator and manual refresh (all authenticated roles)
-- `/dashboard` — Auditor dashboard placeholder (`AUDITOR` and `ADMIN` only)
-- `/admin/users` — User administration placeholder (`ADMIN` only)
+- `/dashboard` — Auditor dashboard with summary stat cards, 7-day occupancy chart + table toggle, sortable/filterable pallet table, and recent activity (`AUDITOR` and `ADMIN` only)
+- `/admin/users` — User administration: create Auditor/Technician, change role, deactivate/reactivate, and reset password (`ADMIN` only)
 
 ## Run Locally
 

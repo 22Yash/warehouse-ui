@@ -2,11 +2,12 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { AppShell } from "./components/layout/AppShell";
+import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MapPage } from "./pages/MapPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { DashboardPage, UsersPage } from "./pages/PlaceholderPages";
 import { ShuttlePage } from "./pages/ShuttlePage";
+import { UsersPage } from "./pages/UsersPage";
 
 export function App() {
   return (
