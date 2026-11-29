@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiGet, type ApiError } from "../../api/client";
 import type { PalletDetail, WarehouseLocation } from "../../types";
+import { UnloadConfirmDialog } from "../stock/UnloadConfirmDialog";
 
 export interface SelectedCell {
   code: string;
@@ -10,18 +11,48 @@ export interface SelectedCell {
 interface PalletDetailPanelProps {
   selectedCell: SelectedCell;
   liveLocation: WarehouseLocation | undefined;
+  canOperateStock: boolean;
   onClose: () => void;
+  onUnloaded: (palletNumber: string, locationCode: string) => void;
+  onStaleUnload: (message: string) => void;
 }
 
 export function PalletDetailPanel({
   selectedCell,
   liveLocation,
+  canOperateStock,
   onClose,
+  onUnloaded,
+  onStaleUnload,
 }: PalletDetailPanelProps) {
   const [detail, setDetail] = useState<PalletDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const handleCloseConfirm = useCallback(() => {
+    setConfirmOpen(false);
+  }, []);
+
+  const handleConfirmUnloaded = useCallback(
+    (palletNumber: string, locationCode: string) => {
+      setConfirmOpen(false);
+      onUnloaded(palletNumber, locationCode);
+    },
+    [onUnloaded]
+  );
+
+  const handleConfirmStale = useCallback(
+    (message: string) => {
+      setConfirmOpen(false);
+      onStaleUnload(message);
+    },
+    [onStaleUnload]
+  );
 
   const isStale =
     liveLocation !== undefined &&
@@ -53,6 +84,7 @@ export function PalletDetailPanel({
   );
 
   useEffect(() => {
+    setConfirmOpen(false);
     if (isStale) {
       setLoading(false);
       return;
@@ -63,14 +95,17 @@ export function PalletDetailPanel({
   }, [fetchDetail, isStale, retryCount]);
 
   useEffect(() => {
+    if (confirmOpen) {
+      return;
+    }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        onClose();
+        onCloseRef.current();
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  }, [confirmOpen]);
 
   return (
     <div className="panel-backdrop" onClick={onClose}>
@@ -138,11 +173,29 @@ export function PalletDetailPanel({
               <dd>{new Date(detail.loaded_at).toLocaleString()}</dd>
             </dl>
 
-            {/* Unload controls placeholder (coming in WMS-042) */}
-            <div
-              className="panel-actions-placeholder"
-              data-testid="unload-slot-placeholder"
-            />
+            {canOperateStock && (
+              <div className="panel-actions">
+                <button
+                  type="button"
+                  className="btn-danger"
+                  data-testid="unload-button"
+                  onClick={() => setConfirmOpen(true)}
+                >
+                  Unload
+                </button>
+              </div>
+            )}
+
+            {confirmOpen && (
+              <UnloadConfirmDialog
+                palletId={detail.id}
+                palletNumber={detail.pallet_number}
+                locationCode={selectedCell.code}
+                onClose={handleCloseConfirm}
+                onUnloaded={handleConfirmUnloaded}
+                onStaleConflict={handleConfirmStale}
+              />
+            )}
           </>
         ) : null}
       </aside>

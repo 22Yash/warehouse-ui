@@ -5,11 +5,8 @@ import { AppShell } from "./components/layout/AppShell";
 import { LoginPage } from "./pages/LoginPage";
 import { MapPage } from "./pages/MapPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import {
-  DashboardPage,
-  ShuttlePage,
-  UsersPage,
-} from "./pages/PlaceholderPages";
+import { DashboardPage, UsersPage } from "./pages/PlaceholderPages";
+import { ShuttlePage } from "./pages/ShuttlePage";
 
 export function App() {
   return (

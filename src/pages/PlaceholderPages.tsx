@@ -1,12 +1,3 @@
-export function ShuttlePage() {
-  return (
-    <section className="placeholder-page">
-      <h1>Shuttle Status</h1>
-      <p>Shuttle status view is coming next.</p>
-    </section>
-  );
-}
-
 export function DashboardPage() {
   return (
     <section className="placeholder-page">

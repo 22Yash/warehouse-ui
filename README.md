@@ -26,8 +26,8 @@ See `.env.example` for placeholders:
 ## Routes
 
 - `/login` — Sign-in page
-- `/` — 5×5 Warehouse Map with 3-second polling and pallet detail panel (all authenticated roles)
-- `/shuttle` — Shuttle status placeholder (all authenticated roles)
+- `/` — 5×5 Warehouse Map with 3-second polling, Load dialog, pallet detail panel, and Unload confirmation (all authenticated roles; Load/Unload for `TECHNICIAN` and `ADMIN` only)
+- `/shuttle` — Read-only Shuttle Status page with battery indicator and manual refresh (all authenticated roles)
 - `/dashboard` — Auditor dashboard placeholder (`AUDITOR` and `ADMIN` only)
 - `/admin/users` — User administration placeholder (`ADMIN` only)
 

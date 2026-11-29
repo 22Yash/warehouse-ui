@@ -39,3 +39,13 @@ export interface PalletDetail {
   unloaded_at: string | null;
   unloaded_by: string | null;
 }
+
+export type ShuttleStatus = "IDLE" | "MOVING" | "CHARGING" | "FAULT";
+
+export interface Shuttle {
+  id: number;
+  identifier: string;
+  status: ShuttleStatus;
+  battery_percent: number;
+  updated_at: string;
+}

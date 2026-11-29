@@ -1,14 +1,18 @@
 import { useCallback, useRef, useState } from "react";
+import { useAuth } from "../auth/AuthContext";
+import { Toast } from "../components/layout/Toast";
 import { Legend } from "../components/map/Legend";
 import {
   PalletDetailPanel,
   type SelectedCell,
 } from "../components/map/PalletDetailPanel";
 import { WarehouseGrid } from "../components/map/WarehouseGrid";
+import { LoadDialog } from "../components/stock/LoadDialog";
 import { useLocations } from "../hooks/useLocations";
 import type { WarehouseLocation } from "../types";
 
 export function MapPage() {
+  const { user } = useAuth();
   const {
     locations,
     initialLoading,
@@ -19,13 +23,21 @@ export function MapPage() {
   } = useLocations();
 
   const [selectedCell, setSelectedCell] = useState<SelectedCell | null>(null);
+  const [loadOpen, setLoadOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
+
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const canOperateStock =
+    user?.role === "TECHNICIAN" || user?.role === "ADMIN";
 
   const handleSelectOccupied = useCallback(
     (loc: WarehouseLocation, trigger: HTMLButtonElement) => {
       if (!loc.pallet) {
         return;
       }
+      setPageError(null);
       lastTriggerRef.current = trigger;
       setSelectedCell({ code: loc.code, palletId: loc.pallet.id });
     },
@@ -38,6 +50,43 @@ export function MapPage() {
       lastTriggerRef.current?.focus();
     });
   }, []);
+
+  const handleCloseLoad = useCallback(() => {
+    setLoadOpen(false);
+  }, []);
+
+  const handleDismissToast = useCallback(() => {
+    setToastMessage(null);
+  }, []);
+
+  const handleLoaded = useCallback(
+    (palletNumber: string, destinationCode: string) => {
+      setLoadOpen(false);
+      setPageError(null);
+      setToastMessage(`Pallet ${palletNumber} loaded into ${destinationCode}`);
+      refetch();
+    },
+    [refetch]
+  );
+
+  const handleUnloaded = useCallback(
+    (palletNumber: string, locationCode: string) => {
+      setSelectedCell(null);
+      setPageError(null);
+      setToastMessage(`Pallet ${palletNumber} unloaded from ${locationCode}`);
+      refetch();
+    },
+    [refetch]
+  );
+
+  const handleStaleUnload = useCallback(
+    (message: string) => {
+      setSelectedCell(null);
+      setPageError(message);
+      refetch();
+    },
+    [refetch]
+  );
 
   const liveSelectedLocation = selectedCell
     ? locations.find((loc) => loc.code === selectedCell.code)
@@ -54,12 +103,39 @@ export function MapPage() {
           </p>
         </div>
 
-        {/* Load controls placeholder (coming in WMS-033) */}
-        <div
-          className="map-actions-placeholder"
-          data-testid="load-slot-placeholder"
-        />
+        {canOperateStock && (
+          <button
+            type="button"
+            className="btn-primary"
+            data-testid="load-button"
+            onClick={() => {
+              setPageError(null);
+              setLoadOpen(true);
+            }}
+          >
+            Load
+          </button>
+        )}
       </div>
+
+      <Toast message={toastMessage} onDismiss={handleDismissToast} />
+
+      {pageError && (
+        <div
+          className="error-alert page-error-banner"
+          role="alert"
+          data-testid="error-banner"
+        >
+          <span>{pageError}</span>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setPageError(null)}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {connectionLost && (
         <div
@@ -97,10 +173,22 @@ export function MapPage() {
             <PalletDetailPanel
               selectedCell={selectedCell}
               liveLocation={liveSelectedLocation}
+              canOperateStock={canOperateStock}
               onClose={handleClosePanel}
+              onUnloaded={handleUnloaded}
+              onStaleUnload={handleStaleUnload}
             />
           )}
         </div>
+      )}
+
+      {loadOpen && canOperateStock && (
+        <LoadDialog
+          locations={locations}
+          onClose={handleCloseLoad}
+          onLoaded={handleLoaded}
+          onConflictRefresh={refetch}
+        />
       )}
     </section>
   );
