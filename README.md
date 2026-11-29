@@ -23,6 +23,14 @@ See `.env.example` for placeholders:
 - `PORT`: Dev server port (defaults to `5173` in `vite.config.ts`; `strictPort: true` fails if already in use)
 - `VITE_API_BASE_URL`: Backend API origin (falls back to `API_BASE_URL`, then `REACT_APP_API_BASE_URL`, then `http://127.0.0.1:8000`). **Fixed at dev-server start (`npm start`) or production build time (`npm run build`)**, not dynamically at browser runtime.
 
+## Routes
+
+- `/login` — Sign-in page
+- `/` — 5×5 Warehouse Map with 3-second polling and pallet detail panel (all authenticated roles)
+- `/shuttle` — Shuttle status placeholder (all authenticated roles)
+- `/dashboard` — Auditor dashboard placeholder (`AUDITOR` and `ADMIN` only)
+- `/admin/users` — User administration placeholder (`ADMIN` only)
+
 ## Run Locally
 
 ```powershell
