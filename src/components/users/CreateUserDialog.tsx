@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type FormEvent } from "react";
 import { apiPost, type ApiError } from "../../api/client";
 import { formatActionError } from "../../api/errors";
-import { useFocusTrap } from "../../hooks/useFocusTrap";
+import { useFocusTrap, useGuardedClose } from "../../hooks/useFocusTrap";
 import type { ManagedUser } from "../../types";
 import {
   PASSWORD_RULE_HINT,
@@ -33,7 +33,8 @@ export function CreateUserDialog({
     onClose();
   }, [onClose]);
 
-  useFocusTrap(dialogRef, handleClose);
+  const guardedClose = useGuardedClose(handleClose, submitting);
+  useFocusTrap(dialogRef, guardedClose);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -94,7 +95,7 @@ export function CreateUserDialog({
   }
 
   return (
-    <div className="modal-backdrop" onClick={handleClose}>
+    <div className="modal-backdrop" onClick={guardedClose}>
       <div
         ref={dialogRef}
         className="modal-dialog"
@@ -109,7 +110,7 @@ export function CreateUserDialog({
           <button
             type="button"
             className="btn-secondary"
-            onClick={handleClose}
+            onClick={guardedClose}
             disabled={submitting}
           >
             Cancel

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { apiPatch } from "../../api/client";
 import { formatActionError } from "../../api/errors";
-import { useFocusTrap } from "../../hooks/useFocusTrap";
+import { useFocusTrap, useGuardedClose } from "../../hooks/useFocusTrap";
 import type { ManagedUser } from "../../types";
 
 export interface PendingUserPatch {
@@ -25,11 +25,12 @@ export function ConfirmUserActionDialog({
   onClose,
   onSuccess,
 }: ConfirmUserActionDialogProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(dialogRef, onClose);
-
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  const guardedClose = useGuardedClose(onClose, submitting);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, guardedClose);
 
   async function handleConfirm() {
     setError("");
@@ -45,7 +46,7 @@ export function ConfirmUserActionDialog({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" onClick={guardedClose}>
       <div
         ref={dialogRef}
         className="modal-dialog"
@@ -67,7 +68,7 @@ export function ConfirmUserActionDialog({
           <button
             type="button"
             className="btn-secondary"
-            onClick={onClose}
+            onClick={guardedClose}
             disabled={submitting}
           >
             Cancel

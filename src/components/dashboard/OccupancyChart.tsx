@@ -42,7 +42,7 @@ export function OccupancyChart({
   const svgHeight = 250;
   const padLeft = 36;
   const padRight = 16;
-  const padTop = 20;
+  const padTop = 26;
   const padBottom = 38;
   const plotWidth = svgWidth - padLeft - padRight;
   const plotHeight = svgHeight - padTop - padBottom;
@@ -180,6 +180,9 @@ export function OccupancyChart({
               const freeH = (pt.free / maxCapacity) * plotHeight;
               const occY = padTop + plotHeight - occH;
               const freeY = occY - freeH;
+              const topY = pt.free > 0 ? freeY : occY;
+              const shortOccupied = pt.occupied > 0 && occH < 16;
+              const shortFree = pt.free > 0 && freeH < 16;
               const label = formatDayLabel(pt.date, idx === history.length - 1);
 
               return (
@@ -234,6 +237,29 @@ export function OccupancyChart({
                       fill="#ffffff"
                     >
                       {pt.occupied}
+                    </text>
+                  )}
+
+                  {(shortOccupied || shortFree) && (
+                    <text
+                      x={x + barWidth / 2}
+                      y={topY - 6}
+                      textAnchor="middle"
+                      fontSize="11"
+                      fontWeight="700"
+                      fill={
+                        shortOccupied && shortFree
+                          ? "#374151"
+                          : shortOccupied
+                            ? "#991b1b"
+                            : "#14532d"
+                      }
+                    >
+                      {shortOccupied && shortFree
+                        ? `${pt.occupied}/${pt.free}`
+                        : shortOccupied
+                          ? `${pt.occupied} occ`
+                          : `${pt.free} free`}
                     </text>
                   )}
 

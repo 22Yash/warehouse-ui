@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { apiPost, type ApiError } from "../../api/client";
 import { formatActionError } from "../../api/errors";
-import { useFocusTrap } from "../../hooks/useFocusTrap";
+import { useFocusTrap, useGuardedClose } from "../../hooks/useFocusTrap";
 import type { PalletDetail } from "../../types";
 
 interface UnloadConfirmDialogProps {
@@ -27,11 +27,12 @@ export function UnloadConfirmDialog({
   onUnloaded,
   onStaleConflict,
 }: UnloadConfirmDialogProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(dialogRef, onClose);
-
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  const guardedClose = useGuardedClose(onClose, submitting);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, guardedClose);
 
   async function handleConfirm() {
     setError("");
@@ -60,7 +61,7 @@ export function UnloadConfirmDialog({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" onClick={guardedClose}>
       <div
         ref={dialogRef}
         className="modal-dialog"
@@ -86,7 +87,7 @@ export function UnloadConfirmDialog({
           <button
             type="button"
             className="btn-secondary"
-            onClick={onClose}
+            onClick={guardedClose}
             disabled={submitting}
           >
             Cancel

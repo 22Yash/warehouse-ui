@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { apiPost, type ApiError } from "../../api/client";
 import { formatActionError } from "../../api/errors";
-import { useFocusTrap } from "../../hooks/useFocusTrap";
+import { useFocusTrap, useGuardedClose } from "../../hooks/useFocusTrap";
 import type { PalletDetail, WarehouseLocation } from "../../types";
 
 interface LoadDialogProps {
@@ -68,9 +68,6 @@ export function LoadDialog({
   onLoaded,
   onConflictRefresh,
 }: LoadDialogProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(dialogRef, onClose);
-
   const freeCodesKey = locations
     .filter((loc) => !loc.is_transfer_point && !loc.occupied)
     .map((loc) => loc.code)
@@ -92,6 +89,10 @@ export function LoadDialog({
   const [destinationHint, setDestinationHint] = useState("");
   const [bannerError, setBannerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const guardedClose = useGuardedClose(onClose, submitting);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, guardedClose);
 
   useEffect(() => {
     if (destination && !freeCodes.includes(destination)) {
@@ -167,7 +168,7 @@ export function LoadDialog({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" onClick={guardedClose}>
       <div
         ref={dialogRef}
         className="modal-dialog"
@@ -182,7 +183,7 @@ export function LoadDialog({
           <button
             type="button"
             className="btn-secondary"
-            onClick={onClose}
+            onClick={guardedClose}
             disabled={submitting}
           >
             Cancel

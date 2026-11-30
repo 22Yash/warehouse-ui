@@ -1,4 +1,21 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
+
+/**
+ * Returns a stable close callback that ignores invocations while `blocked` is true
+ * (e.g. while a dialog form submission is in flight).
+ */
+export function useGuardedClose(onClose: () => void, blocked: boolean): () => void {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const blockedRef = useRef(blocked);
+  blockedRef.current = blocked;
+
+  return useCallback(() => {
+    if (!blockedRef.current) {
+      onCloseRef.current();
+    }
+  }, []);
+}
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
